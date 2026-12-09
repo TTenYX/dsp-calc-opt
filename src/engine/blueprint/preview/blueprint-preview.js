@@ -8,6 +8,19 @@
  * 预览落位是"建议纬带"语义，不代表游戏粘贴校验（见 docs/蓝图生成与布局.md §8）。
  */
 
+/* ───── [标注·蓝图-04] 预览器的三条设计约束 ─────────────────────────────────
+ * 1) 只吃解码后的 Document,与编解码层解耦;所以它能脱离浏览器单测(见
+ *    tests/blueprint-preview-models.test.js),也能被 dev 调试页复用。
+ * 2) 传送带**不加载整条模型**:按 belt-section.js 的截面沿路径程序化扫掠,直段抽稀,
+ *    全部带段合并成单个 InstancedMesh。箭头相位跨段连续、闭环接缝对齐都靠这一层算,
+ *    不是贴图滚动 —— 改带体外观要同时照顾这三点。
+ * 3) 按需渲染:相机静止时零 GPU 渲染;软件渲染(WARP/SwiftShader/llvmpipe)被检出后
+ *    调用方会关掉「流向」动画,因为软件光栅化每帧重画整幅画面会把 CPU 打满。
+ * 拾取(BVH 射线,building-picker.js)与碰撞分析(OBB/SAT)是两套独立机制,数据也不共用,
+ * 别指望一处改了另一处跟着对。
+ * 相关:docs/蓝图预览渲染.md(坐标与朝向约定、并带入尾、性能约束)
+ * ─────────────────────────────────────────────────────────────────────────── */
+
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {

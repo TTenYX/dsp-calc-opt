@@ -129,6 +129,19 @@ const data_indices = Object.fromEntries(
             [module.replace(/^\.\.\/data\/(.+)\.json/, "$1"), data]
         ))
 
+/* ───── [标注·数据-01] 数据源注册表：加一行就算接了一个 mod ──────────────────
+ * 三步:① data/<Mod>.json(格式同 Vanilla.json,字段名是中文的 原料/产物/设施/时间/增产)
+ *       ② 下面注册一行  ③ npm run generate:recipes:<key> 生成 allowed_recipes。
+ * data/*.json 由上面 import.meta.glob(..., {eager:true}) **构建期全量内联**,
+ * 所以新增数据源必须重新构建,运行时不会按需拉取。
+ * 切换数据源会清空矿物可用量/原矿化、过滤增产等级 —— 这是预期行为,跨源偏好不保留。
+ * 转换时补两个"伪物品":电力(不在 items 里但有精灵图)、挖矿机(复用采矿机图标)。
+ * 坑:原版那份 allowed_recipes_Vanilla.json 含手工调整(硅石默认直接获取),
+ *     不要用脚本重新生成覆盖;mod 移除原版物品后,按名字硬编码的列表(如 FUEL_DATA_BASE)
+ *     必须按 data.item_icon_name 过滤,否则会凭空造出引用不存在物品的燃料配方。
+ * 相关:docs/添加mod指南.md(含 12 条常见坑位表);tests/fuel-data.test.js
+ * ─────────────────────────────────────────────────────────────────────────── */
+
 /** 数据源注册表：name=数据文件basename，display=UI显示名，version=游戏/mod版本 */
 export const GAME_DATA_SOURCES = {
     Vanilla:     {name: "Vanilla",     data_file: "Vanilla",     version: "0.10.35.29057", display: "原版"},

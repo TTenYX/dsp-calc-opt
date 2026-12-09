@@ -10,6 +10,19 @@
  *   - 设备功耗作为 '电力' 原料边写入(inputs['电力'] += unitPowerCost)
  */
 
+/* ───── [标注·引擎-02] 构图规则与它带来的两个后果 ───────────────────────────
+ * 从需求物品出队,BFS 按 schemeData.item_recipe_choices 为每个物品解析出唯一配方;
+ * 边只有一类:mainItem → 每个正系数输入。联产物只 items.add,既不建边也不入队。
+ * 因此:
+ *   1) 多产物配方的 mainItem 由「首个触发它的物品」决定,不是配方表里的顺序;
+ *      展示层另有一套「surplus 最小」的重选逻辑(engine/index.js 的 displayMainByRecipe),
+ *      原矿/配方归属判定仍用旧值 —— 两套口径并存是有意为之,别合并。
+ *   2) addRecipe 里对已入图配方早退,所以同一配方不会被两个物品重复计入。
+ * '电力' 是伪物品:由 selected_fuel 对应的燃料配方产出;未选燃料则落进 noRecipeItems。
+ * 系数直译配方原始比例,不做归一化;增产剂按喷涂成本折算成额外原料投入。
+ * 相关:tests/engine/bipartite-graph.test.js
+ * ─────────────────────────────────────────────────────────────────────────── */
+
 import { ApplyBuildingMultiplier, buildItemRecipeIndex, getMiningPerUnit, getOilPerUnit } from '../game_data.js';
 
 /**

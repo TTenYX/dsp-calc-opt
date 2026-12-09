@@ -3,6 +3,22 @@
  * 职责:二部图构建 → LP 构模 → HiGHS 求解 → 结果映射
  */
 
+/* ───── [标注·引擎-01] CoreEngine 的位置与契约 ───────────────────────────────
+ * 上游:contexts.jsx 建实例并挂到 EngineCalculateContext;result.jsx / needs_list.jsx
+ *       通过 engineCalculate(needs) 触发。入参 needs 已按当前数据源过滤过 id。
+ * 下游:buildRecipeGraph(构图) → buildLPModel(构模) → solveLP(HiGHS WASM)
+ *       → 本文件回代重算守恒残差 → 结果对象交给 result-rows.js 展开成表格行。
+ * 契约:不取 LP 对偶值。副产物与原矿缺口全部由「解 × 系数」回代后再比对得到;
+ *       容差是相对量 1e-6×max(1,|rhs|),而下面的 ZERO_EPS=1e-9 是变量级零过滤,
+ *       两者语义不同,不要合并成一个常量。
+ * 三条口径(勿按直觉「修正」):
+ *   1) 目标 min Σx 是「配方执行次数」,不是矿耗或电耗 —— 单位执行产出大的配方天然占优。
+ *   2) 约束只有 ≥,过剩免费、副产物不强制消纳;surplusByproducts 键序 = BFS 序且不排序,
+ *      需求集合一变,结果面板的副产物行顺序就会变。
+ *   3) 原矿化物品走 slack,不产生设备与耗电 —— 设备表里本来就没有任何采集设备。
+ * 相关:docs/code-analysis.md §4;tests/engine/calculate-lp.test.js
+ * ─────────────────────────────────────────────────────────────────────────── */
+
 import {buildRecipeGraph} from './bipartite-graph.js';
 import {buildLPModel, parseSlackItem} from './lp-model.js';
 import {solveLP} from './lp-solver.js';

@@ -15,6 +15,19 @@
  * 分拣器运力、输出带容量与输出分拣器运力共同约束；最终产物/塔仓剩余由 final-products 汇总。
  */
 
+/* ───── [标注·蓝图-02] 这里的"带流"不是图论意义上的流网络 ───────────────────
+ * 传送带先压成 run(一串线性 cell),run 之间只有两类 DAG 边:并带、带↔带分拣器转送。
+ * 分拣器不是边,而是挂在带格上的**容量事件**:机器输入/输出、塔/仓/喷涂机/转送端口
+ * 都是事件,容量 = 该端口上所有分拣器运力之和。所以「端口」是一次事件,不是图的顶点。
+ * 物品守恒**不是解方程**,是逐物品不等式 + 迭代收紧上限:consumed ≤ produced + supply,
+ * 违反就按 available/consumed 把消费侧上限乘下去,只减不增、最多 12 轮。
+ * 它是启发式不动点,可能低于真正可行解;不收敛抛 AN_E_UNSUPPORTED_FLOW。
+ * 本文件与计算器的 LP 零复用 —— src/engine/blueprint/** 不 import lp-model / lp-solver,
+ * 两套引擎的产量口径不同(分析器要"系统实际运行量",LP 给的是铭牌产能)。
+ * 另:同一带链多消费者按需求比例公平分配(applyFairShares),是模型选择而非游戏空间顺序;
+ * 多配方共带是合法结构,不再为此发警告。
+ * ─────────────────────────────────────────────────────────────────────────── */
+
 import {
     ANALYSIS_ERROR, ANALYSIS_WARNING, AnalysisError,
     MAX_STACK_LAYERS, PRODUCTION_MODE, PROLIFERATOR_EFFECTS, PROLIFERATOR_SPRAY_TIMES,

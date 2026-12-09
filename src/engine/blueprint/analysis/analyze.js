@@ -6,6 +6,16 @@
  * 分析核心不依赖 DOM、计算器状态或 Vite 数据集。
  */
 
+/* ───── [标注·蓝图-05] 分析编排的取舍 ───────────────────────────────────────
+ * 编排顺序是固定管道,不是可插拔的观察者链;每一步都可能**整图拒绝**而不是给部分结论。
+ * 已知的整图拒绝条件:分流器/矿机/分馏塔有连接、混带(同一带链多物品的证据)、
+ * 多增产剂等级、密铺候选合并、环路。这是产品决定(见 docs/进度、决策与边界.md §4-5),
+ * 不是缺实现 —— 离线模型无法保证这类蓝图可运行,给部分数字比不给更糟。
+ * 上下文只注入 recipes/items 两张 Map;`ctx.colliderCatalog` 在下面被读取,
+ * 但 createAnalysisContext 与 Worker 都不写它,所以自定义碰撞目录注入目前不生效。
+ * 相关:docs/蓝图分析器.md;tests/blueprint-analysis-*.test.js(15 个文件)
+ * ─────────────────────────────────────────────────────────────────────────── */
+
 import {ANALYSIS_ERROR, ANALYSIS_WARNING, AnalysisError} from './rules.js';
 import {buildAnalysisGraph} from './graph.js';
 import {findDenseMergeCandidates, denseWarnings} from './dense-candidates.js';

@@ -7,6 +7,20 @@
  * 最高等级配置下，按 SCC 顺序优化（单节点逐个优化，循环组坐标下降）
  */
 
+/* ───── [标注·引擎-04] 五目标优化的骨架与代价 ───────────────────────────────
+ * 调用方:settings.jsx 的「优化策略」下拉(唯一调用点),不在计算主链路上。
+ * 骨架:先强制全物品「最高等级 + 首个可用模式」跑一次引擎 → tarjanSCC 分组 →
+ *       反序成「原料在前」的正序;此后逐 SCC 做坐标下降(循环组从「无」起步,
+ *       逐坐标试遍候选、其余固定、严格更优才接受),每 100 次评估让出主线程。
+ * 代价:每次评估都是一次完整 LP + 完整结果映射。这是它慢的唯一原因,
+ *       也是「增量收益」不得不按 Δ目标 而非梯度定义的原因。
+ * 兜底:optimizeProliferatorStrategy 结束后还要过 proliferator-final-validation.js 的
+ *       相对改善阈值(默认 0.005);未达标的物品增产剂会被撤销并重扫。
+ * 注意:循环组从「无」起步而非当前方案,所以中途的中间态可能比进入时更差,
+ *       只有最终结果与用户初始方案做过比较。
+ * 相关:docs/增产策略优化算法详解.md;tests/engine/proliferator-optimizer.test.js
+ * ─────────────────────────────────────────────────────────────────────────── */
+
 import { CoreEngine } from './index.js';
 import { GlobalState, FUEL_DATA_BASE, buildItemRecipeIndex } from '../game_data.js';
 import { validateFinalProliferatorChoices } from './proliferator-final-validation.js';

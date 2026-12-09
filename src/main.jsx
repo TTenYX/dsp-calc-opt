@@ -1,3 +1,16 @@
+/* ───── [标注·应用-01] 四个页面为什么用 display 切换 ─────────────────────────
+ * 计算器 / 依赖图 / 种子查看 / 蓝图查看是同一个 React 应用里的四个页面,切换靠
+ * `display: contents / none`,**不是条件渲染**。原因:条件渲染会卸载组件,
+ * 切回来要重挂 + 重跑 useMemo(引擎计算、分析结果、预览场景都在里面)。
+ * 代价:四个页面始终挂载,各自的内存与 WebGL 上下文不会释放 —— 预览器的释放逻辑
+ * 因此要自己管(见 preview/blueprint-preview.js 的 dispose)。
+ * 三处状态摆放:
+ *   1) ContextProvider 与 Header 在 RootApp 内 —— 切页不丢 context。
+ *   2) needs_list 提升到 RootApp,持久化键 dsp-calc-needs-list(沙盒子窗口写 sessionStorage)。
+ *   3) 「在新窗口计算」靠 localStorage 中转键 dsp-calc-new-tab-data,读后立即删除。
+ * 注:navigate 已不接受 'generate',蓝图生成器面板目前没有页面挂载。
+ * ─────────────────────────────────────────────────────────────────────────── */
+
 import {useState, useEffect, useCallback} from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';

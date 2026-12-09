@@ -6,6 +6,16 @@
  * 故合并为一个模块。（Worker 入口 seed_query_worker.js 必须独立——
  * 它要被 `new Worker(new URL(...))` 按 URL 加载。）
  */
+/* ───── [标注·种子-01] 三种查询模式的实际口径 ───────────────────────────────
+ * browser:专用 Worker + public/search_seed.wasm(核心来自 botany233/dsp_search_seed 的
+ *          裁剪移植,不是本项目自研;见 dsp_search_seed/ 与 SeedViewerResult.jsx 的致谢)。
+ * backend:POST /api/seed,本地 FastAPI + CApi 的 .pyd。
+ * auto   :先 backend,失败回退 browser —— **只有查询有这个回退**。
+ * 统计侧(seed_stats_api.js)只有「是/不是 backend」两个分支,所以 auto 模式下统计
+ * 直接读 public/stats 的公开分档,不会试后端。两端口径不一致是已知状态,别当 bug 修。
+ * 模式没有 UI,只能控制台调 setSeedQueryMode/resetSeedQueryMode(模块副作用挂到 window)。
+ * 存储走 sandbox.js 收口层:沙盒子窗口改模式只影响本标签页。
+ * ─────────────────────────────────────────────────────────────────────────── */
 import {persistGet, persistSet, persistRemove} from './sandbox.js';
 
 // ========== 查询模式 ==========

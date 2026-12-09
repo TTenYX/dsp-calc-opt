@@ -675,6 +675,15 @@ export function checkStationSpacing(graph, ew = {}) {
     /** 星际物流塔：与任何塔都要 29² */
     const STELLAR_STATION = 2104;
 
+    /* [标注·蓝图-03] 上面两个常量的 itemId 与注释对不上（用 data/Vanilla.json 逐条核对）:
+     *   2107 = 物流配送器,而轨道采集器是 2105(rules.js 的 ORBITAL_COLLECTOR_ITEM_ID);
+     *   2306 = 抽水站,而采矿机 2301 / 大型采矿机 2316(rules.js 的 EXTRACTOR_ITEM_IDS)。
+     * 并且 graph.stations 只收 STATION_ITEM_IDS = [2103, 2104],配送器在 graph.js 里
+     * 已按「不支持」拒绝,所以这两条分支当前**不可达**。
+     * 后果不是误报,而是「塔离轨道采集器/矿机太近」这类游戏内 TowerTooClose 永远不检查。
+     * 要补的话,前提是让 2105 进分析图(目前它被当成普通建筑跳过)。
+     */
+
     /**
      * 两座塔之间的最小间距平方。对应游戏：
      *   num72 = ((other.isStellar || self.isStellarStation) ? num69 : num67)
